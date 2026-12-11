@@ -5,39 +5,68 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-go@v5
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          go-version: stable
+          cache: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 22
 
-      - name: Build Android JS bundle
-        run: |
-          cd Android/android/js
-          npm install
-          npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-      - name: Generate Gradle Wrapper & Build APK
+      - name: Android SDK + NDK
         run: |
-          cd Android/android
-          gradle wrapper
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          SDKM="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Build Xray AAR
+        working-directory: Android/android/core
+        run: |
+          go get github.com/xtls/xray-core@latest golang.org/x/mobile@latest
+          go mod tidy
+          go install golang.org/x/mobile/cmd/gomobile@latest golang.org/x/mobile/cmd/gobind@latest
+          gomobile init
+          mkdir -p ../app/libs
+          gomobile bind -target=android/arm64,android/arm -androidapi 21 -trimpath -ldflags="-s -w -extldflags=-Wl,-z,max-page-size=16384" -o ../app/libs/iwanacore.aar ./iwanacore
+          ls -la ../app/libs
+
+      - name: Build helper cores
+        working-directory: Android
+        run: bash android/tools/build-cores.sh
+
+      - name: Build web assets
+        working-directory: Android/android/js
+        run: |
+          npm install --no-audit --no-fund
+          node build.js
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Build APK
+        working-directory: Android/android
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hermes-VPN-Debug
+          name: Hermes-VPN-Android-Debug
           path: Android/android/app/build/outputs/apk/debug/app-debug.apk
