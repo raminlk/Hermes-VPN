@@ -71,15 +71,15 @@ test('MasterDnsVPN: پیدا کردن asset ویندوز و exe کلاینت', a
 });
 
 const { appLatest, appDownload, isNewer } = require('../src/core/cores');
-test('نسخهٔ جدید خود فیلترشکن از ریلیز Iwanian/Iwana-VPN: مقایسه، دانلود با SHA-256، رد checksum اشتباه', async () => {
+test('نسخهٔ جدید خود فیلترشکن از ریلیز Iwanian/Hermes-VPN: مقایسه، دانلود با SHA-256، رد checksum اشتباه', async () => {
   const body = Buffer.from('INSTALLER');
   const sha = crypto.createHash('sha256').update(body).digest('hex');
-  const mkRel = (digest) => ({ tag_name: 'v0.9.0', html_url: 'https://github.com/Iwanian/Iwana-VPN/releases/tag/v0.9.0', assets: [{ name: 'IwanaVPN-linux.zip', browser_download_url: 'https://github.com/Iwanian/Iwana-VPN/releases/download/v0.9.0/IwanaVPN-linux.zip' }, { name: 'IwanaVPN-Setup-win.exe', size: 9, digest, browser_download_url: 'https://github.com/Iwanian/Iwana-VPN/releases/download/v0.9.0/IwanaVPN-Setup-win.exe' }] });
+  const mkRel = (digest) => ({ tag_name: 'v0.9.0', html_url: 'https://github.com/Iwanian/Hermes-VPN/releases/tag/v0.9.0', assets: [{ name: 'HermesVPN-linux.zip', browser_download_url: 'https://github.com/Iwanian/Hermes-VPN/releases/download/v0.9.0/HermesVPN-linux.zip' }, { name: 'HermesVPN-Setup-win.exe', size: 9, digest, browser_download_url: 'https://github.com/Iwanian/Hermes-VPN/releases/download/v0.9.0/HermesVPN-Setup-win.exe' }] });
   const mkMgr = (rel) => mk({ rel, zipBody: body }).cm;
   const cm = mkMgr(mkRel('sha256:' + sha));
   const info = await appLatest(cm, '0.8.0');
   assert.equal(info.newer, true);
-  assert.equal(info.asset.name, 'IwanaVPN-Setup-win.exe');
+  assert.equal(info.asset.name, 'HermesVPN-Setup-win.exe');
   assert.equal((await appLatest(cm, '0.9.0')).newer, false);
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'dl-'));
   const r = await appDownload(cm, info, out);

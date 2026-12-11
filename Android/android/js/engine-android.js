@@ -4,7 +4,7 @@
 const { Engine } = require('../../src/core/engine');
 const { call, sync, nativeFetch } = require('./shims/native');
 
-const APP_REPO = 'Iwanian/Iwana-VPN';
+const APP_REPO = 'Iwanian/Hermes-VPN';
 
 globalThis.__IWANA_TUN_MTU = 1400; // MTU کمی کوچک‌تر: بسته‌های بزرگ روی شبکه‌های موبایل کمتر گم می‌شوند و قطع‌ووصل کم می‌شود
 
@@ -135,22 +135,22 @@ class AndroidEngine extends Engine {
 
 function install() {
   const eng = new AndroidEngine();
-  globalThis.__iwanaEngine = eng;
+  globalThis.__hermesEngine = eng;
   const wrap = (fn) => async (...a) => { try { return { ok: true, data: await fn(...a) }; } catch (e) { return { ok: false, error: e.code || 'internal_error', detail: e.detail || (e.code ? undefined : String((e && e.message) || e).slice(0, 160)) }; } };
   const ev = (name) => (cb) => { eng.on(name, cb); return () => eng.off(name, cb); };
   globalThis.__nativeVpnDied = () => eng.nativeVpnDied();
-  window.iwana = {
+  window.hermes = {
     getState: wrap(async () => eng.snapshot()),
     refresh: wrap(() => eng.refreshSub()),
     connect: wrap((id) => eng.connect(typeof id === 'string' ? id.slice(0, 40) : null)),
     disconnect: wrap(async () => {
       const was = eng.state.phase;
       try { await eng._snapBytes(); } catch (e) { /* ignore */ }
-      try { if (window.IwanaNative && window.IwanaNative.vpnStopNow) window.IwanaNative.vpnStopNow(); } catch (e) { /* ignore */ }
-      if (eng.settings.exitOnDisconnect && ['connected', 'connecting'].includes(was)) setTimeout(() => { try { window.IwanaNative.exitApp(); } catch (e) { /* ignore */ } }, 1600); // سقف انتظار
+      try { if (window.HermesNative && window.HermesNative.vpnStopNow) window.HermesNative.vpnStopNow(); } catch (e) { /* ignore */ }
+      if (eng.settings.exitOnDisconnect && ['connected', 'connecting'].includes(was)) setTimeout(() => { try { window.HermesNative.exitApp(); } catch (e) { /* ignore */ } }, 1600); // سقف انتظار
       await eng.disconnect();
       // قطع توسط کاربر: تونل کامل بسته می‌شود و (اگر در «پس از اتصال» روشن باشد؛ پیش‌فرض روشن) برنامه هم بسته می‌شود
-      if (eng.settings.exitOnDisconnect && ['connected', 'connecting'].includes(was)) setTimeout(() => { try { if (window.IwanaNative && window.IwanaNative.exitApp) window.IwanaNative.exitApp(); } catch (e) { /* ignore */ } }, 350);
+      if (eng.settings.exitOnDisconnect && ['connected', 'connecting'].includes(was)) setTimeout(() => { try { if (window.HermesNative && window.HermesNative.exitApp) window.HermesNative.exitApp(); } catch (e) { /* ignore */ } }, 350);
     }),
     setSettings: wrap(async (p) => eng.setSettings(p && typeof p === 'object' ? p : {})),
     addClipboard: wrap(async () => eng.addClipboard(String(sync('clipboard') || '').slice(0, 500000))),
@@ -164,7 +164,7 @@ function install() {
     checkApp: wrap(() => eng.checkAppUpdate()),
     feedback: wrap(async (ok) => eng.feedback(!!ok)),
     downloadApp: wrap(async () => { const r = await eng.downloadAppUpdate(); return { name: r.path, verified: r.verified }; }),
-    openRelease: wrap(async (u) => { if (typeof u === 'string' && /^https:\/\/github\.com\/Iwanian\/Iwana-VPN\//.test(u)) { sync('openLink', u); return { ok: true }; } return { ok: false }; }),
+    openRelease: wrap(async (u) => { if (typeof u === 'string' && /^https:\/\/github\.com\/Iwanian\/Hermes-VPN\//.test(u)) { sync('openLink', u); return { ok: true }; } return { ok: false }; }),
     updateCores: wrap(() => eng.updateCores()),
     resetCores: wrap(async () => ({})),
     pickReplace: true,

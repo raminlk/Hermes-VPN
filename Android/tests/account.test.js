@@ -64,9 +64,9 @@ test('گزارش دستگاه و مصرف به ورکر؛ «منابع ما» ب
   const { w, acc } = await setup('0.5.0');
   await acc.ensureSession();
   await acc.endSession('iwana', 120, 1000, 9000);
-  await w.admin('POST', '/admin/config', { resources: 'کانال | https://t.me/iwana\nمتن' });
-  assert.equal(await acc.resources(), 'کانال | https://t.me/iwana\nمتن');
-  assert.ok(acc.allowedLinks().has('https://t.me/iwana'));
+  await w.admin('POST', '/admin/config', { resources: 'کانال | https://t.me/Meowhub2' });
+  assert.equal(await acc.resources(), 'کانال | https://t.me/Meowhub2');
+  assert.ok(acc.allowedLinks().has('https://t.me/Meowhub2'));
   const s = (await w.admin('GET', '/admin/stats')).data;
   assert.equal(s.devices.total, 1);
   assert.equal(s.devices.by_app['0.5.0'], 1);

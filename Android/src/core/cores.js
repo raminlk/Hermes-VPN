@@ -83,14 +83,14 @@ class CoreManager {
   async _json(url) {
     assertGithub(url);
     let res;
-    try { res = await this.fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'IwanaVPN' }, signal: AbortSignal.timeout(20000) }); } catch { throw coded('github_unreachable'); }
+    try { res = await this.fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'HermesVPN' }, signal: AbortSignal.timeout(20000) }); } catch { throw coded('github_unreachable'); }
     if (res.status === 403 || res.status === 429) throw coded('github_rate_limited');
     if (!res.ok) throw coded('github_unreachable');
     return res.json();
   }
   async _text(url) {
     assertGithub(url);
-    const res = await this.fetch(url, { headers: { 'user-agent': 'IwanaVPN' }, signal: AbortSignal.timeout(20000) });
+    const res = await this.fetch(url, { headers: { 'user-agent': 'HermesVPN' }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw coded('checksum_unavailable');
     return (await res.text()).slice(0, 200000);
   }
@@ -125,7 +125,7 @@ class CoreManager {
     const dest = path.join(this.dir, `${which}-${tag.replace(/[^\w.-]/g, '_')}`);
     try {
       let res;
-      try { res = await this.fetch(asset.browser_download_url, { headers: { 'user-agent': 'IwanaVPN' }, signal: AbortSignal.timeout(300000) }); } catch { throw coded('github_unreachable'); }
+      try { res = await this.fetch(asset.browser_download_url, { headers: { 'user-agent': 'HermesVPN' }, signal: AbortSignal.timeout(300000) }); } catch { throw coded('github_unreachable'); }
       if (!res.ok) throw coded('download_failed');
       if (res.url) assertGithub(res.url); // مقصد نهایی پس از ریدایرکت هم باید GitHub باشد
       const total = Number(res.headers && res.headers.get && res.headers.get('content-length')) || Number(asset.size) || 0;
@@ -154,7 +154,7 @@ class CoreManager {
   }
 }
 
-const APP_REPO = 'Iwanian/Iwana-VPN';
+const APP_REPO = 'Iwanian/Hermes-VPN';
 const verNum = (v) => { const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(v || '')); return m ? [Number(m[1]), Number(m[2]), Number(m[3] || 0)] : null; };
 const isNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (!x || !y) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
 
@@ -194,7 +194,7 @@ async function appDownload(mgr, info, dir) {
     if (sib) { try { want = parseDigest(await mgr._text(sib.browser_download_url), asset.name); } catch { /* بدون checksum */ } }
   }
   let res;
-  try { res = await mgr.fetch(asset.browser_download_url, { headers: { 'user-agent': 'IwanaVPN' }, signal: AbortSignal.timeout(600000) }); } catch { throw coded('github_unreachable'); }
+  try { res = await mgr.fetch(asset.browser_download_url, { headers: { 'user-agent': 'HermesVPN' }, signal: AbortSignal.timeout(600000) }); } catch { throw coded('github_unreachable'); }
   if (!res.ok) throw coded('download_failed');
   if (res.url) assertGithub(res.url);
   const buf = Buffer.from(await res.arrayBuffer());

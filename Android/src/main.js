@@ -42,7 +42,7 @@ function createWindow() {
     maximizable: false,
     fullscreenable: false,
     show: false,
-    title: 'Iwana VPN',
+    title: 'Hermes vpn',
     icon: path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'logo.png'),
     backgroundColor: '#070520',
     autoHideMenuBar: true,
@@ -58,7 +58,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  global.__iwana = { win, engine };
+  global.__hermes = { win, engine };
 }
 
 let tray = null;
@@ -67,7 +67,7 @@ function buildTray() {
   if (!tray || !engine) return;
   const st = engine.state, on = st.phase === 'connected', busy = st.phase === 'connecting' || st.phase === 'disconnecting';
   const items = [
-    { label: 'Iwana VPN', enabled: false },
+    { label: 'Hermes vpn', enabled: false },
     { label: on ? 'وضعیت: متصل' : st.phase === 'connecting' ? 'وضعیت: در حال اتصال…' : 'وضعیت: قطع', enabled: false },
   ];
   if (on && st.region) items.push({ label: 'کشور: ' + cname(st.region), enabled: false });
@@ -76,7 +76,7 @@ function buildTray() {
   items.push(on || busy ? { label: 'قطع اتصال', click: () => engine.disconnect().catch(() => {}) } : { label: 'اتصال', click: () => engine.connect(engine.settings.group).catch(() => {}) });
   items.push({ label: 'نمایش برنامه', click: () => { if (win) { win.show(); win.focus(); } } });
   items.push({ label: 'خروج', click: () => app.quit() });
-  tray.setToolTip('Iwana VPN — ' + (on ? 'متصل' + (st.region ? ' · ' + cname(st.region) : '') : 'قطع'));
+  tray.setToolTip('Hermes vpn — ' + (on ? 'متصل' + (st.region ? ' · ' + cname(st.region) : '') : 'قطع'));
   tray.setContextMenu(Menu.buildFromTemplate(items));
 }
 function createTray() {
@@ -102,21 +102,21 @@ function registerIpc() {
       return { ok: false, error: e.code || 'internal_error', detail: e.detail };
     }
   };
-  ipcMain.handle('iwana:state', safe(() => engine.snapshot()));
-  ipcMain.handle('iwana:refresh', safe(() => engine.refreshSub()));
-  ipcMain.handle('iwana:connect', safe((id) => engine.connect(typeof id === 'string' ? id.slice(0, 40) : null)));
-  ipcMain.handle('iwana:disconnect', safe(() => engine.disconnect()));
+  ipcMain.handle('hermes:state', safe(() => engine.snapshot()));
+  ipcMain.handle('hermes:refresh', safe(() => engine.refreshSub()));
+  ipcMain.handle('hermes:connect', safe((id) => engine.connect(typeof id === 'string' ? id.slice(0, 40) : null)));
+  ipcMain.handle('hermes:disconnect', safe(() => engine.disconnect()));
   ipcMain.handle(
-    'iwana:set-settings',
+    'hermes:set-settings',
     safe((patch) => {
       return engine.setSettings(patch && typeof patch === 'object' ? patch : {});
     })
   );
-  ipcMain.handle('iwana:open-link', async (_e, url) => {
+  ipcMain.handle('hermes:open-link', async (_e, url) => {
     if (typeof url === 'string' && engine.account.allowedLinks().has(url) && /^(https|tg):\/\//.test(url)) { await shell.openExternal(url); return { ok: true }; }
     return { ok: false };
   });
-  ipcMain.handle('iwana:pick-apps', async () => {
+  ipcMain.handle('hermes:pick-apps', async () => {
     const lin = process.platform === 'linux';
     // لینوکس: برنامه‌ها فایل اجرایی بدون پسوندند (/usr/bin و ...)؛ ویندوز: فقط exe
     const r = await dialog.showOpenDialog(win, lin
@@ -125,23 +125,23 @@ function registerIpc() {
     return { ok: true, data: r.canceled ? [] : r.filePaths.map((p) => path.basename(p)) };
   });
   const safeD = (fn) => async (_e, ...a) => { try { return { ok: true, data: await fn(...a) }; } catch (e) { return { ok: false, error: e.code || 'internal_error', detail: e.detail || (e.code ? undefined : String(e && e.message || e).slice(0, 160)) }; } };
-  ipcMain.handle('iwana:add-clip', safeD(async () => engine.addClipboard(String(await clipboard.readText()).slice(0, 500000))));
-  ipcMain.handle('iwana:add-sub', safeD((url, name) => engine.addSub(String(url || ''), String(name || ''))));
-  ipcMain.handle('iwana:custom-list', safeD(() => engine.custom.list()));
-  ipcMain.handle('iwana:custom-remove', safeD((id) => engine.removeCustom(String(id))));
-  ipcMain.handle('iwana:cores-update', safeD((w) => engine.updateCores(['xray', 'masterdns', 'singbox', 'stormdns', 'cottendns'].includes(w) ? w : 'all')));
-  ipcMain.handle('iwana:app-check', safeD(() => engine.checkAppUpdate()));
-  ipcMain.handle('iwana:app-download', safeD(async () => { const r = await engine.downloadAppUpdate(); shell.showItemInFolder(r.path); return { name: path.basename(r.path), verified: r.verified }; }));
-  ipcMain.handle('iwana:open-support', async () => { await shell.openExternal('https://iwanian.github.io/support.html'); return { ok: true }; });
-  ipcMain.handle('iwana:open-release', async (_e, url) => { if (typeof url === 'string' && /^https:\/\/github\.com\/Iwanian\/Iwana-VPN\//.test(url)) { await shell.openExternal(url); return { ok: true }; } return { ok: false }; });
-  ipcMain.handle('iwana:cores-reset', safeD(() => engine.resetCores()));
-  ipcMain.handle('iwana:resources', safe(() => engine.account.resources()));
-  engine.on('gate', (g) => send('iwana:gate', g));
-  engine.on('coreprog', (p) => send('iwana:coreprog', p));
-  engine.on('usage', (u) => send('iwana:usage', u));
-  engine.on('account', (a) => send('iwana:account', a));
-  engine.on('status', (s) => send('iwana:status', s));
-  engine.on('servers', (p) => send('iwana:servers', p));
+  ipcMain.handle('hermes:add-clip', safeD(async () => engine.addClipboard(String(await clipboard.readText()).slice(0, 500000))));
+  ipcMain.handle('hermes:add-sub', safeD((url, name) => engine.addSub(String(url || ''), String(name || ''))));
+  ipcMain.handle('hermes:custom-list', safeD(() => engine.custom.list()));
+  ipcMain.handle('hermes:custom-remove', safeD((id) => engine.removeCustom(String(id))));
+  ipcMain.handle('hermes:cores-update', safeD((w) => engine.updateCores(['xray', 'masterdns', 'singbox', 'stormdns', 'cottendns'].includes(w) ? w : 'all')));
+  ipcMain.handle('hermes:app-check', safeD(() => engine.checkAppUpdate()));
+  ipcMain.handle('hermes:app-download', safeD(async () => { const r = await engine.downloadAppUpdate(); shell.showItemInFolder(r.path); return { name: path.basename(r.path), verified: r.verified }; }));
+  ipcMain.handle('hermes:open-support', async () => { await shell.openExternal('https://iwanian.github.io/support.html'); return { ok: true }; });
+  ipcMain.handle('hermes:open-release', async (_e, url) => { if (typeof url === 'string' && /^https:\/\/github\.com\/Iwanian\/Hermes-VPN\//.test(url)) { await shell.openExternal(url); return { ok: true }; } return { ok: false }; });
+  ipcMain.handle('hermes:cores-reset', safeD(() => engine.resetCores()));
+  ipcMain.handle('hermes:resources', safe(() => engine.account.resources()));
+  engine.on('gate', (g) => send('hermes:gate', g));
+  engine.on('coreprog', (p) => send('hermes:coreprog', p));
+  engine.on('usage', (u) => send('hermes:usage', u));
+  engine.on('account', (a) => send('hermes:account', a));
+  engine.on('status', (s) => send('hermes:status', s));
+  engine.on('servers', (p) => send('hermes:servers', p));
 }
 
 app.whenReady().then(async () => {

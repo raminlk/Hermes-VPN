@@ -7,14 +7,14 @@ const path = require('node:path');
 const { helper, sha256 } = require('./linuxroot');
 
 const coded = (code, msg) => Object.assign(new Error(msg || code), { code });
-const LOG = '/run/iwana/xray.log';
+const LOG = '/run/hermes/xray.log';
 
 class LinuxTunRunner extends EventEmitter {
   constructor({ binPath, assetDir, workDir }) {
     super();
     this.binPath = binPath; this.assetDir = assetDir;
-    // پروتکل پوستهٔ root با فاصله جدا می‌شود؛ مسیر دارای فاصله (مثل ~/.config/Iwana VPN) باعث «ERR args» می‌شد ← پوشهٔ بدون فاصله
-    this.workDir = /\s/.test(workDir) ? path.join(require('node:os').tmpdir(), `iwana-run-${process.getuid ? process.getuid() : 0}`) : workDir;
+    // پروتکل پوستهٔ root با فاصله جدا می‌شود؛ مسیر دارای فاصله (مثل ~/.config/Hermes vpn) باعث «ERR args» می‌شد ← پوشهٔ بدون فاصله
+    this.workDir = /\s/.test(workDir) ? path.join(require('node:os').tmpdir(), `hermes-run-${process.getuid ? process.getuid() : 0}`) : workDir;
     this.cfgPath = null; this.running = false; this._poll = null;
   }
   get tail() { try { return fs.readFileSync(LOG, 'utf8').slice(-4000); } catch { return ''; } }

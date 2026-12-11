@@ -52,7 +52,7 @@ function askFeedback(st) {
   const bar = $('fb-bar');
   if (st.phase !== 'connected') { clearTimeout(fbT); bar.classList.remove('show'); if (st.phase === 'idle') fbKey = null; return; }
   if (st.activeGroup === 'masterdns') { clearTimeout(fbT); bar.classList.remove('show'); return; }
-  if (!st.serverId || !st.since || fbKey === st.since || Date.now() - st.since > 6000 || !window.iwana.feedback) return;
+  if (!st.serverId || !st.since || fbKey === st.since || Date.now() - st.since > 6000 || !window.hermes.feedback) return;
   fbKey = st.since; clearTimeout(fbT);
   fbT = setTimeout(() => { bar.classList.add('show'); }, 4000);
 }
@@ -134,13 +134,13 @@ const GAL = {
 const LOOK_DEF = { btn: 'circle', theme: 'dark', colors: {}, bg: 'stars', noanim: false, size: 100, order: ['hero', 'servers', 'ad', 'add'], homeAdd: false, lookShow: true };
 const PH_DEF = { idle: '#FFB23E', connecting: '#4FB6FF', connected: '#3CEFC0', error: '#FF4F82' };
 let LOOK = { ...LOOK_DEF, colors: {} };
-try { const j = JSON.parse(localStorage.getItem('iwana.look') || 'null'); if (j && typeof j === 'object') LOOK = { btn: j.btn === 'gal' ? 'gal' : 'circle', theme: j.theme === 'light' ? 'light' : 'dark', colors: j.colors && typeof j.colors === 'object' ? j.colors : {} }; } catch (e) { /* بدون ذخیره */ }
-try { const j = JSON.parse(localStorage.getItem('iwana.look') || 'null'); if (j && typeof j === 'object') {
+try { const j = JSON.parse(localStorage.getItem('hermes.look') || 'null'); if (j && typeof j === 'object') LOOK = { btn: j.btn === 'gal' ? 'gal' : 'circle', theme: j.theme === 'light' ? 'light' : 'dark', colors: j.colors && typeof j.colors === 'object' ? j.colors : {} }; } catch (e) { /* بدون ذخیره */ }
+try { const j = JSON.parse(localStorage.getItem('hermes.look') || 'null'); if (j && typeof j === 'object') {
   LOOK.bg = ['stars', 'plain'].includes(j.bg) ? j.bg : 'stars'; LOOK.noanim = !!j.noanim; LOOK.size = Math.min(150, Math.max(80, Number(j.size) || 100));
   LOOK.homeAdd = j.homeAdd === true; LOOK.lookShow = true;
   const base = ['hero', 'servers', 'ad', 'add']; LOOK.order = Array.isArray(j.order) && base.every((k) => j.order.includes(k)) && j.order.length === 4 ? j.order : base;
 } } catch (e) { /* ignore */ }
-const saveLook = () => { try { localStorage.setItem('iwana.look', JSON.stringify(LOOK)); } catch (e) { /* ignore */ } };
+const saveLook = () => { try { localStorage.setItem('hermes.look', JSON.stringify(LOOK)); } catch (e) { /* ignore */ } };
 const hexRgb = (h) => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); return m ? [0, 2, 4].map((i) => parseInt(m[1].substr(i, 2), 16)) : null; };
 const lerpC = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 function palFor(ph) {
@@ -274,7 +274,7 @@ function renderGroups() {
     li.onclick = async () => {
       if (busy) return;
       setDd(false);
-      const r = await window.iwana.setSettings({ group: gp.id });
+      const r = await window.hermes.setSettings({ group: gp.id });
       if (r.ok) { S.settings = r.data; renderGroups(); renderStatus(); }
     };
     ul.append(li);
@@ -339,11 +339,11 @@ function renderAccount() {
   const a = S.account || {};
   const u = a.update;
   $('update').hidden = !(u && u.required);
-  if (u && u.required) { $('update-msg').textContent = u.message || ERR.update_required; $('update-btn').hidden = !u.url; $('update-btn').onclick = () => window.iwana.openLink(u.url); }
+  if (u && u.required) { $('update-msg').textContent = u.message || ERR.update_required; $('update-btn').hidden = !u.url; $('update-btn').onclick = () => window.hermes.openLink(u.url); }
   clearInterval(adTimer);
   const ad = $('ad'), items = (a.ads && a.ads.items) || [];
   if (items.length) {
-    const show = () => { const it = items[adIdx++ % items.length]; ad.hidden = false; $('ad-title').textContent = it.title || ''; $('ad-text').textContent = it.text || ''; const im = $('ad-img'); if (it.image && /^data:image\//.test(it.image)) { im.src = it.image; im.hidden = false; } else im.hidden = true; ad.onclick = (e) => { e.preventDefault(); if (it.link) window.iwana.openLink(it.link); }; };
+    const show = () => { const it = items[adIdx++ % items.length]; ad.hidden = false; $('ad-title').textContent = it.title || ''; $('ad-text').textContent = it.text || ''; const im = $('ad-img'); if (it.image && /^data:image\//.test(it.image)) { im.src = it.image; im.hidden = false; } else im.hidden = true; ad.onclick = (e) => { e.preventDefault(); if (it.link) window.hermes.openLink(it.link); }; };
     show(); if (items.length > 1) adTimer = setInterval(show, Math.max(2, a.ads.interval_seconds || 3) * 1000);
   } else ad.hidden = true;
 }
@@ -354,7 +354,7 @@ const cname = (cc) => { try { return (dn && dn.of(cc)) || cc; } catch { return c
 function buildCountries() {
   const box = $('c-list'); box.textContent = '';
   const cur = () => (Array.isArray(S.settings.countries) ? S.settings.countries : []);
-  const save = async (list) => { const r = await window.iwana.setSettings({ countries: list }); if (r.ok) { S.settings = r.data; renderStatus(); buildCountries(); } };
+  const save = async (list) => { const r = await window.hermes.setSettings({ countries: list }); if (r.ok) { S.settings = r.data; renderStatus(); buildCountries(); } };
   const add = (cc, name) => {
     const on = cc ? cur().includes(cc) : !cur().length;
     const b = document.createElement('button'); b.className = 'citem' + (on ? ' on' : '');
@@ -409,7 +409,7 @@ function renderSplit() {
   $('split-hint').textContent = sp.mode === 'only' ? 'فقط ترافیک این برنامه‌ها از تونل می‌گذرد و بقیه مستقیم می‌روند.' : 'ترافیک این برنامه‌ها مستقیم می‌رود (بدون تونل) و بقیه از تونل می‌گذرند.';
   const list = $('app-list'); list.textContent = '';
   if (!sp.apps.length) { const e = document.createElement('span'); e.textContent = 'هنوز برنامه‌ای انتخاب نشده'; list.append(e); }
-  sp.apps.forEach((n) => { const s = document.createElement('span'); s.textContent = n; if (window.iwana.appInfo) window.iwana.appInfo(n).then((r) => { if (r.ok && r.data && r.data.label) { s.firstChild.textContent = r.data.label + ' '; if (r.data.icon) { const im = document.createElement('img'); im.src = 'data:image/png;base64,' + r.data.icon; im.width = im.height = 22; im.style.cssText = 'vertical-align:middle;border-radius:5px;margin-inline-end:6px'; s.prepend(im); } } }); const x = document.createElement('b'); x.textContent = '✕'; x.onclick = () => saveSplit({ ...sp, apps: sp.apps.filter((a) => a !== n) }); s.append(x); list.append(s); });
+  sp.apps.forEach((n) => { const s = document.createElement('span'); s.textContent = n; if (window.hermes.appInfo) window.hermes.appInfo(n).then((r) => { if (r.ok && r.data && r.data.label) { s.firstChild.textContent = r.data.label + ' '; if (r.data.icon) { const im = document.createElement('img'); im.src = 'data:image/png;base64,' + r.data.icon; im.width = im.height = 22; im.style.cssText = 'vertical-align:middle;border-radius:5px;margin-inline-end:6px'; s.prepend(im); } } }); const x = document.createElement('b'); x.textContent = '✕'; x.onclick = () => saveSplit({ ...sp, apps: sp.apps.filter((a) => a !== n) }); s.append(x); list.append(s); });
   $('app-ver').textContent = `نسخهٔ فعلی برنامه: ${fa(S.versions.app || '')}`;
   $('upd-sel').value = S.settings.updateMode || 'api';
   $('tun-box').hidden = (S.settings.updateMode || 'api') !== 'tunnel';
@@ -417,23 +417,23 @@ function renderSplit() {
   if (document.activeElement !== $('tun-res')) $('tun-res').value = (S.settings.updateTunnelRes || []).join('\n');
   if (S.versions.coreText) $('core-info').textContent = S.versions.coreText; else $('core-info').textContent = `Xray: ${S.versions.core ? fa(S.versions.core) : 'نامشخص'}${S.versions.tags && S.versions.tags.xray ? ' (به‌روزشده)' : ' (داخلی)'} · MasterDns: ${S.versions.tags && S.versions.tags.masterdns ? fa(S.versions.tags.masterdns) + ' (به‌روزشده)' : 'داخلی'} · StormDNS: ${S.versions.tags && S.versions.tags.stormdns ? fa(S.versions.tags.stormdns) : 'داخلی'} · CottenDNS: ${S.versions.tags && S.versions.tags.cottendns ? fa(S.versions.tags.cottendns) : 'داخلی'}`;
 }
-async function saveSplit(sp) { const r = await window.iwana.setSettings({ split: sp }); if (r.ok) { S.settings = r.data; renderSplit(); } }
+async function saveSplit(sp) { const r = await window.hermes.setSettings({ split: sp }); if (r.ok) { S.settings = r.data; renderSplit(); } }
 const LINK_RE = /^(.*?)\s*\|\s*(https:\/\/\S+)\s*$/;
 async function renderResources() {
   const box = $('resources'); box.textContent = 'در حال دریافت…';
-  const r = await window.iwana.resources();
+  const r = await window.hermes.resources();
   box.textContent = '';
   const text = r.ok ? String(r.data || '').trim() : '';
   if (!text) { box.textContent = r.ok ? 'پس از اولین اتصال، محتوا دریافت و نمایش داده می‌شود.' : (ERR.api_unreachable); return; }
   const INL = /([^\s()][^()\n]*?)\(\s*(https:\/\/[^\s)]+)\s*\)/g;
   text.split('\n').forEach((line) => {
     const m = LINK_RE.exec(line);
-    if (m) { const href = m[2]; const a = document.createElement('a'); a.textContent = m[1] || href; a.onclick = () => window.iwana.openLink(href); box.append(a); }
+    if (m) { const href = m[2]; const a = document.createElement('a'); a.textContent = m[1] || href; a.onclick = () => window.hermes.openLink(href); box.append(a); }
     else {
       let last = 0, mm; INL.lastIndex = 0;
       while ((mm = INL.exec(line))) {
         if (mm.index > last) box.append(document.createTextNode(line.slice(last, mm.index)));
-        const href = mm[2]; const a = document.createElement('a'); a.textContent = mm[1]; a.onclick = () => window.iwana.openLink(href); box.append(a);
+        const href = mm[2]; const a = document.createElement('a'); a.textContent = mm[1]; a.onclick = () => window.hermes.openLink(href); box.append(a);
         last = mm.index + mm[0].length;
       }
       if (last < line.length) box.append(document.createTextNode(line.slice(last)));
@@ -443,14 +443,14 @@ async function renderResources() {
 }
 
 function renderAll() {
-  $('about').textContent = `Iwana VPN نسخهٔ ${fa(S.versions.app || '')}`;
+  $('about').textContent = `Hermes vpn نسخهٔ ${fa(S.versions.app || '')}`;
   renderAccount(); renderMeta(); renderStatus(); renderSplit(); renderUsage();
 }
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 4500); }
 async function renderMy() {
   const box = $('my-list'); box.textContent = '';
-  const r = await window.iwana.customList();
+  const r = await window.hermes.customList();
   const list = r.ok ? r.data : [];
   if (!list.length) { box.textContent = 'هنوز چیزی اضافه نکرده‌اید. از صفحهٔ اصلی «افزودن از کلیپ‌بورد» یا «افزودن ساب» را بزنید.'; box.className = 'my muted'; return; }
   box.className = 'my';
@@ -462,25 +462,25 @@ async function renderMy() {
     const open = mk('مدیریت', async () => {
       if (det.style.display === 'block') { det.style.display = 'none'; return; }
       det.textContent = ''; det.style.display = 'block';
-      const dr = await window.iwana.customDetail(g.id); const rows = dr.ok ? dr.data : [];
+      const dr = await window.hermes.customDetail(g.id); const rows = dr.ok ? dr.data : [];
       if (g.id !== 'my') {
         const inp = document.createElement('input'); inp.value = g.label; inp.maxLength = 40; inp.style.cssText = 'width:60%;margin:0 0 6px';
-        det.append(inp, mk('تغییر نام', async () => { await window.iwana.customRename(g.id, inp.value); renderMy(); }), mk('بروزرسانی', async () => { toast('در حال بروزرسانی…'); await window.iwana.customRefresh(); renderMy(); }));
+        det.append(inp, mk('تغییر نام', async () => { await window.hermes.customRename(g.id, inp.value); renderMy(); }), mk('بروزرسانی', async () => { toast('در حال بروزرسانی…'); await window.hermes.customRefresh(); renderMy(); }));
       }
-      rows.forEach((c) => { const r = document.createElement('div'); r.className = 'it'; const n = document.createElement('span'); n.textContent = c.name; r.append(n, mk('حذف', async () => { await window.iwana.customRemoveLine(g.id, c.i); renderMy(); })); det.append(r); });
+      rows.forEach((c) => { const r = document.createElement('div'); r.className = 'it'; const n = document.createElement('span'); n.textContent = c.name; r.append(n, mk('حذف', async () => { await window.hermes.customRemoveLine(g.id, c.i); renderMy(); })); det.append(r); });
       if (!rows.length) det.append(document.createTextNode('خالی است.'));
     });
-    d.append(s, open, mk('حذف همه', async () => { await window.iwana.customRemove(g.id); renderMy(); }), det); box.append(d);
+    d.append(s, open, mk('حذف همه', async () => { await window.hermes.customRemove(g.id); renderMy(); }), det); box.append(d);
   });
 }
 
 async function load() {
-  const r = await window.iwana.getState();
+  const r = await window.hermes.getState();
   if (r.ok) { S = { ...S, ...r.data }; renderAll(); }
 }
 
-$('power').onclick = () => (['connected', 'connecting'].includes(S.status.phase) ? window.iwana.disconnect() : window.iwana.connect(S.settings.group));
-$('btn-refresh').onclick = () => window.iwana.refresh();
+$('power').onclick = () => (['connected', 'connecting'].includes(S.status.phase) ? window.hermes.disconnect() : window.hermes.connect(S.settings.group));
+$('btn-refresh').onclick = () => window.hermes.refresh();
 $('dd-btn').onclick = (e) => { e.stopPropagation(); setDd(!ddOpen); };
 document.addEventListener('click', () => { if (ddOpen) setDd(false); });
 const IS_WIN = !/linux|android/i.test(navigator.userAgent);
@@ -492,22 +492,22 @@ $('btn-settings').onclick = () => show('view-settings');
 $('btn-back').onclick = () => show('view-home');
 $('split-sel').onchange = (e) => saveSplit({ ...(S.settings.split || { apps: [] }), mode: e.target.value });
 if (!IS_WIN) { $('btn-pick').textContent = 'انتخاب برنامه'; $('app-name').placeholder = 'firefox'; }
-$('btn-pick').onclick = async () => { const r = await window.iwana.pickApps(); if (r.ok && (r.data.length || window.iwana.pickReplace)) { const sp = S.settings.split || { mode: 'only', apps: [] }; saveSplit({ ...sp, apps: window.iwana.pickReplace ? r.data : [...new Set([...sp.apps, ...r.data])] }); } };
+$('btn-pick').onclick = async () => { const r = await window.hermes.pickApps(); if (r.ok && (r.data.length || window.hermes.pickReplace)) { const sp = S.settings.split || { mode: 'only', apps: [] }; saveSplit({ ...sp, apps: window.hermes.pickReplace ? r.data : [...new Set([...sp.apps, ...r.data])] }); } };
 $('btn-addapp').onclick = () => { const v = $('app-name').value.trim(); if (!v) return; const sp = S.settings.split || { mode: 'only', apps: [] }; $('app-name').value = ''; saveSplit({ ...sp, apps: [...new Set([...sp.apps, (IS_WIN && !/\.\w+$/.test(v)) ? v + '.exe' : v])] }); };
-$('upd-sel').onchange = async (e) => { const r = await window.iwana.setSettings({ updateMode: e.target.value }); if (r.ok) { S.settings = r.data; renderSplit(); } };
+$('upd-sel').onchange = async (e) => { const r = await window.hermes.setSettings({ updateMode: e.target.value }); if (r.ok) { S.settings = r.data; renderSplit(); } };
 $('btn-tun-save').onclick = async () => {
   const msg = $('tun-msg'); msg.textContent = 'در حال ذخیره…';
-  const r = await window.iwana.setSettings({ updateTunnel: $('tun-link').value.trim(), updateTunnelRes: $('tun-res').value });
+  const r = await window.hermes.setSettings({ updateTunnel: $('tun-link').value.trim(), updateTunnelRes: $('tun-res').value });
   if (!r.ok) { msg.textContent = r.error === 'bad_tunnel_link' ? 'لینک معتبر نیست (soar:// ، cottendns:// ، stormdns:// یا masterdns://).' : (ERR[r.error] || ERR.internal_error); return; }
   S.settings = r.data; renderSplit();
   msg.textContent = 'در حال آزمایش (ممکن است یک دقیقه طول بکشد)…';
-  await window.iwana.refresh();
+  await window.hermes.refresh();
   msg.textContent = 'ذخیره شد';
 };
 const CE = { busy: 'هنگام اتصال‌شدن ممکن نیست؛ بعد از اتصال یا قطع امتحان کنید', github_unreachable: 'GitHub در دسترس نیست', github_rate_limited: 'محدودیت GitHub؛ بعداً', no_checksum: 'checksum تأییدشده پیدا نشد (نصب نشد)', bad_checksum: 'checksum مطابقت نداشت (نصب نشد)', asset_not_found: 'فایل ویندوز در ریلیز نبود', verify_failed: 'هستهٔ جدید اجرا نشد (نصب نشد)', exe_not_found: 'فایل اجرایی در بسته نبود', bad_host: 'آدرس دانلود مجاز نبود', download_failed: 'دانلود ناموفق', extract_failed: 'باز کردن بسته ناموفق', too_large: 'حجم فایل زیاد است', bad_name: 'نام فایل نامعتبر' };
 const CN = { xray: 'Xray', masterdns: 'MasterDns', stormdns: 'StormDNS', cottendns: 'CottenDNS' };
 let curBtn = null, curBtnTxt = null;
-window.iwana.onCoreProg((p) => {
+window.hermes.onCoreProg((p) => {
   const t = p.pct == null ? 'در حال دانلود…' : 'دانلود ' + fa(p.pct) + '٪';
   $('core-msg').textContent = CN[p.which] + ': ' + t;
   if (curBtn && !curBtn.querySelector('.spin')) curBtn.textContent = CN[p.which] + ' ' + (p.pct == null ? '…' : fa(p.pct) + '٪');
@@ -516,7 +516,7 @@ window.iwana.onCoreProg((p) => {
 async function coreUpdate(which, btn) {
   const m = $('core-msg'); const sp = btn.querySelector('.spin'); const t0 = btn.textContent;
   curBtn = btn; btn.classList.add('busy'); if (sp) sp.hidden = false; else btn.textContent = 'در حال بررسی…'; m.textContent = '';
-  const r = await window.iwana.updateCores(which);
+  const r = await window.hermes.updateCores(which);
   curBtn = null; btn.classList.remove('busy'); if (sp) { sp.hidden = true; $('core-upd-txt').textContent = 'بروزرسانی همهٔ هسته‌ها'; } else btn.textContent = t0;
   if (!r.ok) { m.textContent = ERR[r.error] || ERR.internal_error; return; }
   const N = CN;
@@ -531,7 +531,7 @@ $('btn-core-cd').onclick = () => coreUpdate('cottendns', $('btn-core-cd'));
 let appRel = null;
 $('btn-app-chk').onclick = async () => {
   const b = $('btn-app-chk'), m = $('app-msg'); b.classList.add('busy'); b.querySelector('.spin').hidden = false; $('app-chk-txt').textContent = 'در حال بررسی…'; m.textContent = ''; $('btn-app-dl').hidden = true;
-  const r = await window.iwana.checkApp();
+  const r = await window.hermes.checkApp();
   b.classList.remove('busy'); b.querySelector('.spin').hidden = true; $('app-chk-txt').textContent = 'بررسی نسخهٔ جدید فیلترشکن';
   if (!r.ok) { m.textContent = CE[r.error] || ERR[r.error] || ERR.internal_error; return; }
   appRel = r.data;
@@ -540,34 +540,34 @@ $('btn-app-chk').onclick = async () => {
 };
 $('btn-app-dl').onclick = async () => {
   const b = $('btn-app-dl'), m = $('app-msg'); b.disabled = true; m.textContent = 'در حال دانلود…';
-  const r = await window.iwana.downloadApp();
+  const r = await window.hermes.downloadApp();
   b.disabled = false;
   m.textContent = r.ok ? 'دانلود شد و در پوشه نمایش داده شد' + (r.data.verified ? ' (SHA-256 تأیید شد)' : ' (checksum در ریلیز نبود)') + '؛ برنامه را ببندید و نصب کنید.' : (CE[r.error] || ERR[r.error] || ERR.internal_error);
 };
-$('btn-core-reset').onclick = async () => { await window.iwana.resetCores(); $('core-msg').textContent = 'به هستهٔ داخلی برگشت'; await load(); };
-$('btn-clip').onclick = async () => { const r = await window.iwana.addClipboard(); toast(r.ok ? (r.data.added ? 'به «کانفیگ‌های شخصی» اضافه شد' : 'این کانفیگ‌ها قبلاً اضافه شده بود') : (ERR[r.error] || ERR.internal_error) + (r.detail ? ' (' + r.detail + ')' : '')); };
+$('btn-core-reset').onclick = async () => { await window.hermes.resetCores(); $('core-msg').textContent = 'به هستهٔ داخلی برگشت'; await load(); };
+$('btn-clip').onclick = async () => { const r = await window.hermes.addClipboard(); toast(r.ok ? (r.data.added ? 'به «کانفیگ‌های شخصی» اضافه شد' : 'این کانفیگ‌ها قبلاً اضافه شده بود') : (ERR[r.error] || ERR.internal_error) + (r.detail ? ' (' + r.detail + ')' : '')); };
 function homeToast(msg) { const t = $('home-toast'); t.textContent = msg; t.hidden = false; clearTimeout(homeToast.h); homeToast.h = setTimeout(() => { t.hidden = true; }, 4500); }
-$('btn-clip2').onclick = async () => { const r = await window.iwana.addClipboard(); homeToast(r.ok ? (r.data.added ? 'به «کانفیگ‌های شخصی» اضافه شد' : 'کانفیگی در کلیپ‌بورد پیدا نشد') : 'خطا در افزودن'); };
+$('btn-clip2').onclick = async () => { const r = await window.hermes.addClipboard(); homeToast(r.ok ? (r.data.added ? 'به «کانفیگ‌های شخصی» اضافه شد' : 'کانفیگی در کلیپ‌بورد پیدا نشد') : 'خطا در افزودن'); };
 $('btn-sub2').onclick = () => $('btn-sub').onclick();
 $('btn-sub').onclick = () => { $('sub-msg').textContent = ''; $('sub-url').value = ''; $('sub-name').value = ''; $('subdlg').hidden = false; $('sub-url').focus(); };
 $('sub-cancel').onclick = () => { $('subdlg').hidden = true; };
 $('sub-ok').onclick = async () => {
   const b = $('sub-ok'); b.disabled = true; $('sub-msg').textContent = 'در حال دریافت…';
-  const r = await window.iwana.addSub($('sub-url').value, $('sub-name').value);
+  const r = await window.hermes.addSub($('sub-url').value, $('sub-name').value);
   b.disabled = false;
   if (r.ok) { $('subdlg').hidden = true; toast('ساب اضافه شد'); } else $('sub-msg').textContent = ERR[r.error] || ERR.internal_error;
 };
-$('tile-support').onclick = () => window.iwana.openSupport();
+$('tile-support').onclick = () => window.hermes.openSupport();
 $('btn-country').onclick = () => { buildCountries(); $('cdlg').hidden = false; };
 $('c-close').onclick = () => { $('cdlg').hidden = true; };
-$('opt-kill').onchange = (e) => window.iwana.setSettings({ killSwitch: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
-$('fb-yes').onclick = () => { $('fb-bar').classList.remove('show'); try { window.iwana.feedback(true); } catch (e) { /* */ } };
-$('fb-no').onclick = () => { $('fb-bar').classList.remove('show'); try { window.iwana.feedback(false); } catch (e) { /* */ } };
-$('opt-exit').onchange = (e) => window.iwana.setSettings({ exitOnDisconnect: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
-$('opt-iran').onchange = (e) => window.iwana.setSettings({ bypassIran: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
-$('opt-auto').onchange = (e) => window.iwana.setSettings({ autoSwitch: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
-window.iwana.onUsage((u) => { S.usage = u; renderUsage(); });
-window.iwana.onAccount((a) => { S.account = a; renderAccount(); });
+$('opt-kill').onchange = (e) => window.hermes.setSettings({ killSwitch: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
+$('fb-yes').onclick = () => { $('fb-bar').classList.remove('show'); try { window.hermes.feedback(true); } catch (e) { /* */ } };
+$('fb-no').onclick = () => { $('fb-bar').classList.remove('show'); try { window.hermes.feedback(false); } catch (e) { /* */ } };
+$('opt-exit').onchange = (e) => window.hermes.setSettings({ exitOnDisconnect: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
+$('opt-iran').onchange = (e) => window.hermes.setSettings({ bypassIran: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
+$('opt-auto').onchange = (e) => window.hermes.setSettings({ autoSwitch: e.target.checked }).then((r) => { if (r.ok) S.settings = r.data; });
+window.hermes.onUsage((u) => { S.usage = u; renderUsage(); });
+window.hermes.onAccount((a) => { S.account = a; renderAccount(); });
 let ac = null;
 function ding() {
   try {
@@ -582,17 +582,17 @@ function ding() {
     }
   } catch { /* بدون صدا */ }
 }
-window.iwana.onGate((g) => { S.gate = g; $('gate').hidden = !g.blocked; });
+window.hermes.onGate((g) => { S.gate = g; $('gate').hidden = !g.blocked; });
 $('gate-btn').onclick = async () => {
   const b = $('gate-btn'), m = $('gate-msg'); b.disabled = true; m.textContent = 'در حال دانلود…';
-  const r = await window.iwana.downloadApp();
+  const r = await window.hermes.downloadApp();
   b.disabled = false;
   if (r.ok) { m.textContent = 'دانلود شد و در پوشه نمایش داده شد؛ برنامه را ببندید و فایل نصب را اجرا کنید.'; return; }
   m.textContent = 'دانلود مستقیم ممکن نشد؛ صفحهٔ دانلود در مرورگر باز شد.';
-  window.iwana.openRelease('https://github.com/Iwanian/Iwana-VPN/releases/latest');
+  window.hermes.openRelease('https://github.com/Iwanian/Hermes-VPN/releases/latest');
 };
-window.iwana.onStatus((s) => { if (s.phase === 'connected' && S.status.phase !== 'connected') ding(); S.status = s; renderStatus(); });
-window.iwana.onServers((p) => { S = { ...S, ...p }; renderMeta(); renderGroups(); });
+window.hermes.onStatus((s) => { if (s.phase === 'connected' && S.status.phase !== 'connected') ding(); S.status = s; renderStatus(); });
+window.hermes.onServers((p) => { S = { ...S, ...p }; renderMeta(); renderGroups(); });
 load();
 
 // صفحهٔ آغاز: ستاره‌ها (ثابت) + «رها در خلأ» که تایپ‌شونده ظاهر می‌شود؛ سه ثانیه
@@ -611,7 +611,7 @@ load();
 
 
 // ---- اندروید TV: کلاس tv و جابه‌جایی با کلیدهای جهتی ریموت
-try { if (window.IwanaNative && window.IwanaNative.isTv && window.IwanaNative.isTv()) document.body.classList.add('tv'); } catch (e) { /* ignore */ }
+try { if (window.HermesNative && window.HermesNative.isTv && window.HermesNative.isTv()) document.body.classList.add('tv'); } catch (e) { /* ignore */ }
 (function dpad() {
   const FOC = 'button,a[href],input,select,textarea,[tabindex],.grp,.tile,.chip,.orow';
   const mk = () => document.querySelectorAll('.grp,.tile').forEach((e) => { if (!e.hasAttribute('tabindex')) e.tabIndex = 0; });

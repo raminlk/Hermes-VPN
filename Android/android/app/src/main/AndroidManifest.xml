@@ -23,10 +23,10 @@
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="Iwana VPN"
+        android:label="Hermes vpn"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.Iwana">
+        android:theme="@style/Theme.Hermes">
 
         <activity
             android:name=".MainActivity"
@@ -42,10 +42,10 @@
 
         <!-- کاشی منوی تنظیمات سریع (پایین‌کشیدن صفحه): روشن/خاموش کردن فیلترشکن -->
         <service
-            android:name=".IwanaTileService"
+            android:name=".HermesTileService"
             android:exported="true"
             android:icon="@drawable/ic_stat"
-            android:label="Iwana VPN"
+            android:label="Hermes vpn"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -54,7 +54,7 @@
         </service>
 
         <service
-            android:name=".IwanaVpnService"
+            android:name=".HermesVpnService"
             android:exported="false"
             android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter>

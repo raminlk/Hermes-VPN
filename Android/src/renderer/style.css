@@ -1,7 +1,7 @@
 @font-face{font-family:Vazirmatn;src:url("../../assets/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900}
 /* تم کهکشانی ایوانا: فقط یک حالت (تیرهٔ کهکشانی) با رنگ‌های لوگو: نیلی عمیق، طلایی-نارنجی هستهٔ کهکشان، بنفش و آبی */
 :root{
-  --bg:#070520;--glass:rgba(14,10,46,.58);--glass2:rgba(26,18,70,.62);--line:rgba(255,196,110,.22);
+  --bg:#0b0610;--glass:rgba(14,10,46,.58);--glass2:rgba(26,18,70,.62);--line:rgba(255,196,110,.22);
   --text:#FFF6E8;--muted:#B9B0D8;--gold:#FFB23E;--amber:#FF7A2F;--violet:#8B4DFF;--blue:#4FB6FF;--pink:#FF4F9A;
   --ok:#3CEFC0;--err:#FF6B8B;--glow:rgba(255,160,60,.45)
 }

@@ -116,7 +116,7 @@ function askFeedback(st) {
     bar.classList.remove("show");
     return;
   }
-  if (!st.serverId || !st.since || fbKey === st.since || Date.now() - st.since > 6e3 || !window.iwana.feedback) return;
+  if (!st.serverId || !st.since || fbKey === st.since || Date.now() - st.since > 6e3 || !window.hermes.feedback) return;
   fbKey = st.since;
   clearTimeout(fbT);
   fbT = setTimeout(() => {
@@ -237,12 +237,12 @@ const LOOK_DEF = { btn: "circle", theme: "dark", colors: {}, bg: "stars", noanim
 const PH_DEF = { idle: "#FFB23E", connecting: "#4FB6FF", connected: "#3CEFC0", error: "#FF4F82" };
 let LOOK = __spreadProps(__spreadValues({}, LOOK_DEF), { colors: {} });
 try {
-  const j = JSON.parse(localStorage.getItem("iwana.look") || "null");
+  const j = JSON.parse(localStorage.getItem("hermes.look") || "null");
   if (j && typeof j === "object") LOOK = { btn: j.btn === "gal" ? "gal" : "circle", theme: j.theme === "light" ? "light" : "dark", colors: j.colors && typeof j.colors === "object" ? j.colors : {} };
 } catch (e) {
 }
 try {
-  const j = JSON.parse(localStorage.getItem("iwana.look") || "null");
+  const j = JSON.parse(localStorage.getItem("hermes.look") || "null");
   if (j && typeof j === "object") {
     LOOK.bg = ["stars", "plain"].includes(j.bg) ? j.bg : "stars";
     LOOK.noanim = !!j.noanim;
@@ -256,7 +256,7 @@ try {
 }
 const saveLook = () => {
   try {
-    localStorage.setItem("iwana.look", JSON.stringify(LOOK));
+    localStorage.setItem("hermes.look", JSON.stringify(LOOK));
   } catch (e) {
   }
 };
@@ -475,7 +475,7 @@ function renderGroups() {
     li.onclick = async () => {
       if (busy) return;
       setDd(false);
-      const r = await window.iwana.setSettings({ group: gp.id });
+      const r = await window.hermes.setSettings({ group: gp.id });
       if (r.ok) {
         S.settings = r.data;
         renderGroups();
@@ -588,7 +588,7 @@ function renderAccount() {
   if (u && u.required) {
     $("update-msg").textContent = u.message || ERR.update_required;
     $("update-btn").hidden = !u.url;
-    $("update-btn").onclick = () => window.iwana.openLink(u.url);
+    $("update-btn").onclick = () => window.hermes.openLink(u.url);
   }
   clearInterval(adTimer);
   const ad = $("ad"), items = a.ads && a.ads.items || [];
@@ -605,7 +605,7 @@ function renderAccount() {
       } else im.hidden = true;
       ad.onclick = (e) => {
         e.preventDefault();
-        if (it.link) window.iwana.openLink(it.link);
+        if (it.link) window.hermes.openLink(it.link);
       };
     };
     show2();
@@ -630,7 +630,7 @@ function buildCountries() {
   box.textContent = "";
   const cur = () => Array.isArray(S.settings.countries) ? S.settings.countries : [];
   const save = async (list) => {
-    const r = await window.iwana.setSettings({ countries: list });
+    const r = await window.hermes.setSettings({ countries: list });
     if (r.ok) {
       S.settings = r.data;
       renderStatus();
@@ -745,7 +745,7 @@ function renderSplit() {
   sp.apps.forEach((n) => {
     const s = document.createElement("span");
     s.textContent = n;
-    if (window.iwana.appInfo) window.iwana.appInfo(n).then((r) => {
+    if (window.hermes.appInfo) window.hermes.appInfo(n).then((r) => {
       if (r.ok && r.data && r.data.label) {
         s.firstChild.textContent = r.data.label + " ";
         if (r.data.icon) {
@@ -772,7 +772,7 @@ function renderSplit() {
   else $("core-info").textContent = "Xray: ".concat(S.versions.core ? fa(S.versions.core) : "\u0646\u0627\u0645\u0634\u062E\u0635").concat(S.versions.tags && S.versions.tags.xray ? " (\u0628\u0647\u200C\u0631\u0648\u0632\u0634\u062F\u0647)" : " (\u062F\u0627\u062E\u0644\u06CC)", " \xB7 MasterDns: ").concat(S.versions.tags && S.versions.tags.masterdns ? fa(S.versions.tags.masterdns) + " (\u0628\u0647\u200C\u0631\u0648\u0632\u0634\u062F\u0647)" : "\u062F\u0627\u062E\u0644\u06CC", " \xB7 StormDNS: ").concat(S.versions.tags && S.versions.tags.stormdns ? fa(S.versions.tags.stormdns) : "\u062F\u0627\u062E\u0644\u06CC", " \xB7 CottenDNS: ").concat(S.versions.tags && S.versions.tags.cottendns ? fa(S.versions.tags.cottendns) : "\u062F\u0627\u062E\u0644\u06CC");
 }
 async function saveSplit(sp) {
-  const r = await window.iwana.setSettings({ split: sp });
+  const r = await window.hermes.setSettings({ split: sp });
   if (r.ok) {
     S.settings = r.data;
     renderSplit();
@@ -782,7 +782,7 @@ const LINK_RE = /^(.*?)\s*\|\s*(https:\/\/\S+)\s*$/;
 async function renderResources() {
   const box = $("resources");
   box.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A\u2026";
-  const r = await window.iwana.resources();
+  const r = await window.hermes.resources();
   box.textContent = "";
   const text = r.ok ? String(r.data || "").trim() : "";
   if (!text) {
@@ -796,7 +796,7 @@ async function renderResources() {
       const href = m[2];
       const a = document.createElement("a");
       a.textContent = m[1] || href;
-      a.onclick = () => window.iwana.openLink(href);
+      a.onclick = () => window.hermes.openLink(href);
       box.append(a);
     } else {
       let last = 0, mm;
@@ -806,7 +806,7 @@ async function renderResources() {
         const href = mm[2];
         const a = document.createElement("a");
         a.textContent = mm[1];
-        a.onclick = () => window.iwana.openLink(href);
+        a.onclick = () => window.hermes.openLink(href);
         box.append(a);
         last = mm.index + mm[0].length;
       }
@@ -816,7 +816,7 @@ async function renderResources() {
   });
 }
 function renderAll() {
-  $("about").textContent = "Iwana VPN \u0646\u0633\u062E\u0647\u0654 ".concat(fa(S.versions.app || ""));
+  $("about").textContent = "Hermes vpn \u0646\u0633\u062E\u0647\u0654 ".concat(fa(S.versions.app || ""));
   renderAccount();
   renderMeta();
   renderStatus();
@@ -835,7 +835,7 @@ function toast(msg) {
 async function renderMy() {
   const box = $("my-list");
   box.textContent = "";
-  const r = await window.iwana.customList();
+  const r = await window.hermes.customList();
   const list = r.ok ? r.data : [];
   if (!list.length) {
     box.textContent = "\u0647\u0646\u0648\u0632 \u0686\u06CC\u0632\u06CC \u0627\u0636\u0627\u0641\u0647 \u0646\u06A9\u0631\u062F\u0647\u200C\u0627\u06CC\u062F. \u0627\u0632 \u0635\u0641\u062D\u0647\u0654 \u0627\u0635\u0644\u06CC \xAB\u0627\u0641\u0632\u0648\u062F\u0646 \u0627\u0632 \u06A9\u0644\u06CC\u067E\u200C\u0628\u0648\u0631\u062F\xBB \u06CC\u0627 \xAB\u0627\u0641\u0632\u0648\u062F\u0646 \u0633\u0627\u0628\xBB \u0631\u0627 \u0628\u0632\u0646\u06CC\u062F.";
@@ -866,7 +866,7 @@ async function renderMy() {
       }
       det.textContent = "";
       det.style.display = "block";
-      const dr = await window.iwana.customDetail(g.id);
+      const dr = await window.hermes.customDetail(g.id);
       const rows = dr.ok ? dr.data : [];
       if (g.id !== "my") {
         const inp = document.createElement("input");
@@ -874,11 +874,11 @@ async function renderMy() {
         inp.maxLength = 40;
         inp.style.cssText = "width:60%;margin:0 0 6px";
         det.append(inp, mk("\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0627\u0645", async () => {
-          await window.iwana.customRename(g.id, inp.value);
+          await window.hermes.customRename(g.id, inp.value);
           renderMy();
         }), mk("\u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC", async () => {
           toast("\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC\u2026");
-          await window.iwana.customRefresh();
+          await window.hermes.customRefresh();
           renderMy();
         }));
       }
@@ -888,7 +888,7 @@ async function renderMy() {
         const n = document.createElement("span");
         n.textContent = c.name;
         r2.append(n, mk("\u062D\u0630\u0641", async () => {
-          await window.iwana.customRemoveLine(g.id, c.i);
+          await window.hermes.customRemoveLine(g.id, c.i);
           renderMy();
         }));
         det.append(r2);
@@ -896,21 +896,21 @@ async function renderMy() {
       if (!rows.length) det.append(document.createTextNode("\u062E\u0627\u0644\u06CC \u0627\u0633\u062A."));
     });
     d.append(s, open, mk("\u062D\u0630\u0641 \u0647\u0645\u0647", async () => {
-      await window.iwana.customRemove(g.id);
+      await window.hermes.customRemove(g.id);
       renderMy();
     }), det);
     box.append(d);
   });
 }
 async function load() {
-  const r = await window.iwana.getState();
+  const r = await window.hermes.getState();
   if (r.ok) {
     S = __spreadValues(__spreadValues({}, S), r.data);
     renderAll();
   }
 }
-$("power").onclick = () => ["connected", "connecting"].includes(S.status.phase) ? window.iwana.disconnect() : window.iwana.connect(S.settings.group);
-$("btn-refresh").onclick = () => window.iwana.refresh();
+$("power").onclick = () => ["connected", "connecting"].includes(S.status.phase) ? window.hermes.disconnect() : window.hermes.connect(S.settings.group);
+$("btn-refresh").onclick = () => window.hermes.refresh();
 $("dd-btn").onclick = (e) => {
   e.stopPropagation();
   setDd(!ddOpen);
@@ -938,10 +938,10 @@ if (!IS_WIN) {
   $("app-name").placeholder = "firefox";
 }
 $("btn-pick").onclick = async () => {
-  const r = await window.iwana.pickApps();
-  if (r.ok && (r.data.length || window.iwana.pickReplace)) {
+  const r = await window.hermes.pickApps();
+  if (r.ok && (r.data.length || window.hermes.pickReplace)) {
     const sp = S.settings.split || { mode: "only", apps: [] };
-    saveSplit(__spreadProps(__spreadValues({}, sp), { apps: window.iwana.pickReplace ? r.data : [.../* @__PURE__ */ new Set([...sp.apps, ...r.data])] }));
+    saveSplit(__spreadProps(__spreadValues({}, sp), { apps: window.hermes.pickReplace ? r.data : [.../* @__PURE__ */ new Set([...sp.apps, ...r.data])] }));
   }
 };
 $("btn-addapp").onclick = () => {
@@ -952,7 +952,7 @@ $("btn-addapp").onclick = () => {
   saveSplit(__spreadProps(__spreadValues({}, sp), { apps: [.../* @__PURE__ */ new Set([...sp.apps, IS_WIN && !/\.\w+$/.test(v) ? v + ".exe" : v])] }));
 };
 $("upd-sel").onchange = async (e) => {
-  const r = await window.iwana.setSettings({ updateMode: e.target.value });
+  const r = await window.hermes.setSettings({ updateMode: e.target.value });
   if (r.ok) {
     S.settings = r.data;
     renderSplit();
@@ -961,7 +961,7 @@ $("upd-sel").onchange = async (e) => {
 $("btn-tun-save").onclick = async () => {
   const msg = $("tun-msg");
   msg.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u0630\u062E\u06CC\u0631\u0647\u2026";
-  const r = await window.iwana.setSettings({ updateTunnel: $("tun-link").value.trim(), updateTunnelRes: $("tun-res").value });
+  const r = await window.hermes.setSettings({ updateTunnel: $("tun-link").value.trim(), updateTunnelRes: $("tun-res").value });
   if (!r.ok) {
     msg.textContent = r.error === "bad_tunnel_link" ? "\u0644\u06CC\u0646\u06A9 \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A (soar:// \u060C cottendns:// \u060C stormdns:// \u06CC\u0627 masterdns://)." : ERR[r.error] || ERR.internal_error;
     return;
@@ -969,13 +969,13 @@ $("btn-tun-save").onclick = async () => {
   S.settings = r.data;
   renderSplit();
   msg.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u0622\u0632\u0645\u0627\u06CC\u0634 (\u0645\u0645\u06A9\u0646 \u0627\u0633\u062A \u06CC\u06A9 \u062F\u0642\u06CC\u0642\u0647 \u0637\u0648\u0644 \u0628\u06A9\u0634\u062F)\u2026";
-  await window.iwana.refresh();
+  await window.hermes.refresh();
   msg.textContent = "\u0630\u062E\u06CC\u0631\u0647 \u0634\u062F";
 };
 const CE = { busy: "\u0647\u0646\u06AF\u0627\u0645 \u0627\u062A\u0635\u0627\u0644\u200C\u0634\u062F\u0646 \u0645\u0645\u06A9\u0646 \u0646\u06CC\u0633\u062A\u061B \u0628\u0639\u062F \u0627\u0632 \u0627\u062A\u0635\u0627\u0644 \u06CC\u0627 \u0642\u0637\u0639 \u0627\u0645\u062A\u062D\u0627\u0646 \u06A9\u0646\u06CC\u062F", github_unreachable: "GitHub \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A", github_rate_limited: "\u0645\u062D\u062F\u0648\u062F\u06CC\u062A GitHub\u061B \u0628\u0639\u062F\u0627\u064B", no_checksum: "checksum \u062A\u0623\u06CC\u06CC\u062F\u0634\u062F\u0647 \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F (\u0646\u0635\u0628 \u0646\u0634\u062F)", bad_checksum: "checksum \u0645\u0637\u0627\u0628\u0642\u062A \u0646\u062F\u0627\u0634\u062A (\u0646\u0635\u0628 \u0646\u0634\u062F)", asset_not_found: "\u0641\u0627\u06CC\u0644 \u0648\u06CC\u0646\u062F\u0648\u0632 \u062F\u0631 \u0631\u06CC\u0644\u06CC\u0632 \u0646\u0628\u0648\u062F", verify_failed: "\u0647\u0633\u062A\u0647\u0654 \u062C\u062F\u06CC\u062F \u0627\u062C\u0631\u0627 \u0646\u0634\u062F (\u0646\u0635\u0628 \u0646\u0634\u062F)", exe_not_found: "\u0641\u0627\u06CC\u0644 \u0627\u062C\u0631\u0627\u06CC\u06CC \u062F\u0631 \u0628\u0633\u062A\u0647 \u0646\u0628\u0648\u062F", bad_host: "\u0622\u062F\u0631\u0633 \u062F\u0627\u0646\u0644\u0648\u062F \u0645\u062C\u0627\u0632 \u0646\u0628\u0648\u062F", download_failed: "\u062F\u0627\u0646\u0644\u0648\u062F \u0646\u0627\u0645\u0648\u0641\u0642", extract_failed: "\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646 \u0628\u0633\u062A\u0647 \u0646\u0627\u0645\u0648\u0641\u0642", too_large: "\u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0632\u06CC\u0627\u062F \u0627\u0633\u062A", bad_name: "\u0646\u0627\u0645 \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631" };
 const CN = { xray: "Xray", masterdns: "MasterDns", stormdns: "StormDNS", cottendns: "CottenDNS" };
 let curBtn = null, curBtnTxt = null;
-window.iwana.onCoreProg((p) => {
+window.hermes.onCoreProg((p) => {
   const t = p.pct == null ? "\u062F\u0631 \u062D\u0627\u0644 \u062F\u0627\u0646\u0644\u0648\u062F\u2026" : "\u062F\u0627\u0646\u0644\u0648\u062F " + fa(p.pct) + "\u066A";
   $("core-msg").textContent = CN[p.which] + ": " + t;
   if (curBtn && !curBtn.querySelector(".spin")) curBtn.textContent = CN[p.which] + " " + (p.pct == null ? "\u2026" : fa(p.pct) + "\u066A");
@@ -990,7 +990,7 @@ async function coreUpdate(which, btn) {
   if (sp) sp.hidden = false;
   else btn.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026";
   m.textContent = "";
-  const r = await window.iwana.updateCores(which);
+  const r = await window.hermes.updateCores(which);
   curBtn = null;
   btn.classList.remove("busy");
   if (sp) {
@@ -1018,7 +1018,7 @@ $("btn-app-chk").onclick = async () => {
   $("app-chk-txt").textContent = "\u062F\u0631 \u062D\u0627\u0644 \u0628\u0631\u0631\u0633\u06CC\u2026";
   m.textContent = "";
   $("btn-app-dl").hidden = true;
-  const r = await window.iwana.checkApp();
+  const r = await window.hermes.checkApp();
   b.classList.remove("busy");
   b.querySelector(".spin").hidden = true;
   $("app-chk-txt").textContent = "\u0628\u0631\u0631\u0633\u06CC \u0646\u0633\u062E\u0647\u0654 \u062C\u062F\u06CC\u062F \u0641\u06CC\u0644\u062A\u0631\u0634\u06A9\u0646";
@@ -1038,17 +1038,17 @@ $("btn-app-dl").onclick = async () => {
   const b = $("btn-app-dl"), m = $("app-msg");
   b.disabled = true;
   m.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u062F\u0627\u0646\u0644\u0648\u062F\u2026";
-  const r = await window.iwana.downloadApp();
+  const r = await window.hermes.downloadApp();
   b.disabled = false;
   m.textContent = r.ok ? "\u062F\u0627\u0646\u0644\u0648\u062F \u0634\u062F \u0648 \u062F\u0631 \u067E\u0648\u0634\u0647 \u0646\u0645\u0627\u06CC\u0634 \u062F\u0627\u062F\u0647 \u0634\u062F" + (r.data.verified ? " (SHA-256 \u062A\u0623\u06CC\u06CC\u062F \u0634\u062F)" : " (checksum \u062F\u0631 \u0631\u06CC\u0644\u06CC\u0632 \u0646\u0628\u0648\u062F)") + "\u061B \u0628\u0631\u0646\u0627\u0645\u0647 \u0631\u0627 \u0628\u0628\u0646\u062F\u06CC\u062F \u0648 \u0646\u0635\u0628 \u06A9\u0646\u06CC\u062F." : CE[r.error] || ERR[r.error] || ERR.internal_error;
 };
 $("btn-core-reset").onclick = async () => {
-  await window.iwana.resetCores();
+  await window.hermes.resetCores();
   $("core-msg").textContent = "\u0628\u0647 \u0647\u0633\u062A\u0647\u0654 \u062F\u0627\u062E\u0644\u06CC \u0628\u0631\u06AF\u0634\u062A";
   await load();
 };
 $("btn-clip").onclick = async () => {
-  const r = await window.iwana.addClipboard();
+  const r = await window.hermes.addClipboard();
   toast(r.ok ? r.data.added ? "\u0628\u0647 \xAB\u06A9\u0627\u0646\u0641\u06CC\u06AF\u200C\u0647\u0627\u06CC \u0634\u062E\u0635\u06CC\xBB \u0627\u0636\u0627\u0641\u0647 \u0634\u062F" : "\u0627\u06CC\u0646 \u06A9\u0627\u0646\u0641\u06CC\u06AF\u200C\u0647\u0627 \u0642\u0628\u0644\u0627\u064B \u0627\u0636\u0627\u0641\u0647 \u0634\u062F\u0647 \u0628\u0648\u062F" : (ERR[r.error] || ERR.internal_error) + (r.detail ? " (" + r.detail + ")" : ""));
 };
 function homeToast(msg) {
@@ -1061,7 +1061,7 @@ function homeToast(msg) {
   }, 4500);
 }
 $("btn-clip2").onclick = async () => {
-  const r = await window.iwana.addClipboard();
+  const r = await window.hermes.addClipboard();
   homeToast(r.ok ? r.data.added ? "\u0628\u0647 \xAB\u06A9\u0627\u0646\u0641\u06CC\u06AF\u200C\u0647\u0627\u06CC \u0634\u062E\u0635\u06CC\xBB \u0627\u0636\u0627\u0641\u0647 \u0634\u062F" : "\u06A9\u0627\u0646\u0641\u06CC\u06AF\u06CC \u062F\u0631 \u06A9\u0644\u06CC\u067E\u200C\u0628\u0648\u0631\u062F \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F" : "\u062E\u0637\u0627 \u062F\u0631 \u0627\u0641\u0632\u0648\u062F\u0646");
 };
 $("btn-sub2").onclick = () => $("btn-sub").onclick();
@@ -1079,14 +1079,14 @@ $("sub-ok").onclick = async () => {
   const b = $("sub-ok");
   b.disabled = true;
   $("sub-msg").textContent = "\u062F\u0631 \u062D\u0627\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A\u2026";
-  const r = await window.iwana.addSub($("sub-url").value, $("sub-name").value);
+  const r = await window.hermes.addSub($("sub-url").value, $("sub-name").value);
   b.disabled = false;
   if (r.ok) {
     $("subdlg").hidden = true;
     toast("\u0633\u0627\u0628 \u0627\u0636\u0627\u0641\u0647 \u0634\u062F");
   } else $("sub-msg").textContent = ERR[r.error] || ERR.internal_error;
 };
-$("tile-support").onclick = () => window.iwana.openSupport();
+$("tile-support").onclick = () => window.hermes.openSupport();
 $("btn-country").onclick = () => {
   buildCountries();
   $("cdlg").hidden = false;
@@ -1094,37 +1094,37 @@ $("btn-country").onclick = () => {
 $("c-close").onclick = () => {
   $("cdlg").hidden = true;
 };
-$("opt-kill").onchange = (e) => window.iwana.setSettings({ killSwitch: e.target.checked }).then((r) => {
+$("opt-kill").onchange = (e) => window.hermes.setSettings({ killSwitch: e.target.checked }).then((r) => {
   if (r.ok) S.settings = r.data;
 });
 $("fb-yes").onclick = () => {
   $("fb-bar").classList.remove("show");
   try {
-    window.iwana.feedback(true);
+    window.hermes.feedback(true);
   } catch (e) {
   }
 };
 $("fb-no").onclick = () => {
   $("fb-bar").classList.remove("show");
   try {
-    window.iwana.feedback(false);
+    window.hermes.feedback(false);
   } catch (e) {
   }
 };
-$("opt-exit").onchange = (e) => window.iwana.setSettings({ exitOnDisconnect: e.target.checked }).then((r) => {
+$("opt-exit").onchange = (e) => window.hermes.setSettings({ exitOnDisconnect: e.target.checked }).then((r) => {
   if (r.ok) S.settings = r.data;
 });
-$("opt-iran").onchange = (e) => window.iwana.setSettings({ bypassIran: e.target.checked }).then((r) => {
+$("opt-iran").onchange = (e) => window.hermes.setSettings({ bypassIran: e.target.checked }).then((r) => {
   if (r.ok) S.settings = r.data;
 });
-$("opt-auto").onchange = (e) => window.iwana.setSettings({ autoSwitch: e.target.checked }).then((r) => {
+$("opt-auto").onchange = (e) => window.hermes.setSettings({ autoSwitch: e.target.checked }).then((r) => {
   if (r.ok) S.settings = r.data;
 });
-window.iwana.onUsage((u) => {
+window.hermes.onUsage((u) => {
   S.usage = u;
   renderUsage();
 });
-window.iwana.onAccount((a) => {
+window.hermes.onAccount((a) => {
   S.account = a;
   renderAccount();
 });
@@ -1152,7 +1152,7 @@ function ding() {
   } catch (e) {
   }
 }
-window.iwana.onGate((g) => {
+window.hermes.onGate((g) => {
   S.gate = g;
   $("gate").hidden = !g.blocked;
 });
@@ -1160,21 +1160,21 @@ $("gate-btn").onclick = async () => {
   const b = $("gate-btn"), m = $("gate-msg");
   b.disabled = true;
   m.textContent = "\u062F\u0631 \u062D\u0627\u0644 \u062F\u0627\u0646\u0644\u0648\u062F\u2026";
-  const r = await window.iwana.downloadApp();
+  const r = await window.hermes.downloadApp();
   b.disabled = false;
   if (r.ok) {
     m.textContent = "\u062F\u0627\u0646\u0644\u0648\u062F \u0634\u062F \u0648 \u062F\u0631 \u067E\u0648\u0634\u0647 \u0646\u0645\u0627\u06CC\u0634 \u062F\u0627\u062F\u0647 \u0634\u062F\u061B \u0628\u0631\u0646\u0627\u0645\u0647 \u0631\u0627 \u0628\u0628\u0646\u062F\u06CC\u062F \u0648 \u0641\u0627\u06CC\u0644 \u0646\u0635\u0628 \u0631\u0627 \u0627\u062C\u0631\u0627 \u06A9\u0646\u06CC\u062F.";
     return;
   }
   m.textContent = "\u062F\u0627\u0646\u0644\u0648\u062F \u0645\u0633\u062A\u0642\u06CC\u0645 \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F\u061B \u0635\u0641\u062D\u0647\u0654 \u062F\u0627\u0646\u0644\u0648\u062F \u062F\u0631 \u0645\u0631\u0648\u0631\u06AF\u0631 \u0628\u0627\u0632 \u0634\u062F.";
-  window.iwana.openRelease("https://github.com/Iwanian/Iwana-VPN/releases/latest");
+  window.hermes.openRelease("https://github.com/Iwanian/Hermes-VPN/releases/latest");
 };
-window.iwana.onStatus((s) => {
+window.hermes.onStatus((s) => {
   if (s.phase === "connected" && S.status.phase !== "connected") ding();
   S.status = s;
   renderStatus();
 });
-window.iwana.onServers((p) => {
+window.hermes.onServers((p) => {
   S = __spreadValues(__spreadValues({}, S), p);
   renderMeta();
   renderGroups();
@@ -1214,7 +1214,7 @@ load();
   }, 3e3);
 })();
 try {
-  if (window.IwanaNative && window.IwanaNative.isTv && window.IwanaNative.isTv()) document.body.classList.add("tv");
+  if (window.HermesNative && window.HermesNative.isTv && window.HermesNative.isTv()) document.body.classList.add("tv");
 } catch (e) {
 }
 (function dpad() {

@@ -25,9 +25,9 @@ test('لینوکس: دارایی‌های هسته linux-amd64 و فایل بد�
 test('لینوکس: ریلیز خود برنامه، فایل AppImage انتخاب می‌شود', async () => {
   const out = JSON.parse(inLinux(`
     const { appLatest } = require('./src/core/cores');
-    const rel = { tag_name: 'v1.0.1', html_url: 'https://github.com/Iwanian/Iwana-VPN/releases/tag/v1.0.1', assets: [
-      { name: 'IwanaVPN-Setup-1.0.1-x64.exe' }, { name: 'IwanaVPN-1.0.1-x86_64.AppImage' }, { name: 'IwanaVPN-1.0.1-aarch64.AppImage' } ] };
+    const rel = { tag_name: 'v1.0.1', html_url: 'https://github.com/Iwanian/Hermes-VPN/releases/tag/v1.0.1', assets: [
+      { name: 'HermesVPN-Setup-1.0.1-x64.exe' }, { name: 'HermesVPN-1.0.1-x86_64.AppImage' }, { name: 'HermesVPN-1.0.1-aarch64.AppImage' } ] };
     appLatest({ _json: async () => rel }, '1.0.0').then((r) => console.log(JSON.stringify({ n: r.asset.name, newer: r.newer })));`));
-  assert.equal(out.n, 'IwanaVPN-1.0.1-x86_64.AppImage');
+  assert.equal(out.n, 'HermesVPN-1.0.1-x86_64.AppImage');
   assert.equal(out.newer, true);
 });
