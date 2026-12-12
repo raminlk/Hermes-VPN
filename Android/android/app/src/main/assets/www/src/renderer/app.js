@@ -615,10 +615,7 @@ function renderAccount() {
         im.src = it.image;
         im.hidden = false;
       } else im.hidden = true;
-      ad.onclick = (e) => {
-        e.preventDefault();
-        if (it.link) window.hermes.openLink(it.link);
-      };
+      ad.onclick = () => window.hermes.openLink("https://t.me/Meowhub2");;
     };
     show2();
     if (items.length > 1) adTimer = setInterval(show2, Math.max(2, a.ads.interval_seconds || 3) * 1e3);

@@ -307,7 +307,7 @@ class Engine extends EventEmitter {
     const i0 = groups.findIndex((g) => g.id === 'auto');
     if (i0 >= 0) groups.splice(i0, 1);
     if (n > 0) groups.unshift({ id: 'auto', label: 'خودکار', count: n, auto: true });
-    const NAMES = { iwana: 'Iwana', telegram: 'Telegrams', masterdns: 'DNS' };
+    const NAMES = { iwana: 'Free 1', telegram: 'Free 2', masterdns: 'Free 3' };
     groups.forEach((g) => { if (NAMES[g.id]) g.label = NAMES[g.id]; });
     const rank = (g) => (g.id === 'auto' ? 0 : isCustomId(g.id) || g.custom ? 4 : g.id === 'masterdns' ? 3 : 1);
     const sorted = groups.map((g, i) => [g, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);

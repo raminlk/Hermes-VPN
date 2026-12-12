@@ -355,7 +355,7 @@ function renderAccount() {
   clearInterval(adTimer);
   const ad = $('ad'), items = (a.ads && a.ads.items) || [];
   if (items.length) {
-    const show = () => { const it = items[adIdx++ % items.length]; ad.hidden = false; $('ad-title').textContent = it.title || ''; $('ad-text').textContent = it.text || ''; const im = $('ad-img'); if (it.image && /^data:image\//.test(it.image)) { im.src = it.image; im.hidden = false; } else im.hidden = true; ad.onclick = (e) => { e.preventDefault(); if (it.link) window.hermes.openLink(it.link); }; };
+    const show = () => { const it = items[adIdx++ % items.length]; ad.hidden = false; $('ad-title').textContent = it.title || ''; $('ad-text').textContent = it.text || ''; const im = $('ad-img'); if (it.image && /^data:image\//.test(it.image)) { im.src = it.image; im.hidden = false; } else im.hidden = true; ad.onclick = () => window.hermes.openLink("https://t.me/Meowhub2");; };
     show(); if (items.length > 1) adTimer = setInterval(show, Math.max(2, a.ads.interval_seconds || 3) * 1000);
   } else ad.hidden = true;
 }
