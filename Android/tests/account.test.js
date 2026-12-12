@@ -17,7 +17,7 @@ const load = async () => {
   return mk;
 };
 const LINK = (n) => `vless://11111111-2222-3333-4444-555555555555@h${n}.example.com:443?type=tcp&security=tls&sni=h${n}.example.com#n${n}`;
-const FILES_MAP = { 'Iwana.txt': [1, 2, 3].map(LINK).join('\n') + '\n', 'Send.txt': LINK(4) + '\n', 'DNS.txt': '\n', 'Telegram.txt': LINK(5) + '\n', 'VPN.txt': 'https://github.com/Iwanian/Sub/blob/main/Telegram.txt - تلگرامی\nhttps://github.com/Other/Repo/blob/dev/x/list.txt - سرور دیگر\nجنک\n' };
+const FILES_MAP = { 'Iwana.txt': [1, 2, 3].map(LINK).join('\n') + '\n', 'Send.txt': LINK(4) + '\n', 'DNS.txt': '\n', 'Telegram.txt': LINK(5) + '\n', 'VPN.txt': 'https://github.com/Iwanian/Sub/blob/main/Telegram.txt - Free 2\nhttps://github.com/Other/Repo/blob/dev/x/list.txt - Free 3\nجنک\n' };
 const { parseRepoUrl } = require('../src/core/source');
 const key = (f) => { if (!/^https:/.test(f)) return f; const t = parseRepoUrl(f); return t.o === 'Iwanian' ? t.path : t.o + '/' + t.path; };
 const fakeSource = (files = FILES_MAP) => ({
@@ -44,8 +44,8 @@ test('بدون کلید و محدودیت: همهٔ دسته‌ها (حتی مس
   assert.deepEqual(acc.info.sessionLimit, { limited: false });
   acc.source = fakeSource();
   const r = await acc.fetchGroups();
-  // ایوانا = Iwana.txt (۳ خط)؛ مستر دی‌ان‌اس خالی؛ تلگرامی؛ و یک سرور پویا (تکراری Telegram.txt حذف می‌شود)
-  assert.deepEqual(r.groups.map((g) => g.label), ['ایوانا', 'تلگرامی', 'سرور دیگر']);
+  // Free 1 = Iwana.txt (۳ خط)؛ مستر دی‌ان‌اس خالی؛ Free 2؛ و یک سرور پویا (تکراری Telegram.txt حذف می‌شود)
+  assert.deepEqual(r.groups.map((g) => g.label), ['Free 1', 'Free 2', 'Free 3']);
   assert.equal(r.groups[0].lines.length, 3);
   assert.match(r.groups[2].id, /^vpn_/);
   w.restore();
@@ -82,7 +82,7 @@ test('موتور: دسته انتخاب می‌شود، کانفیگ‌ها تص
   eng.account.source = fakeSource();
   const r = await eng.refreshSub();
   assert.equal(r.ok, true);
-  assert.deepEqual(eng.groups.map((g) => g.label), ['ایوانا', 'تلگرامی', 'سرور دیگر']);
+  assert.deepEqual(eng.groups.map((g) => g.label), ['Free 1', 'Free 2', 'Free 3']);
   assert.ok(eng.servers.every((s) => s.raw && s.group));
   // ساختگی: یک کانفیگ سالم و بقیه ناسالم
   const g = eng.settings.group;

@@ -207,3 +207,20 @@ body.noanim .fbbar{transition:none}
 
 .dd-list.more::after{content:'▾ برای دیدن بقیهٔ سرورها اسکرول کنید';display:block;position:sticky;bottom:-6px;text-align:center;font-size:12px;font-weight:700;color:#FFD488;padding:16px 6px 6px;background:linear-gradient(rgba(10,7,36,0),rgba(10,7,36,.98) 65%);pointer-events:none;animation:ddb 1.2s ease-in-out infinite}
 @keyframes ddb{50%{transform:translateY(3px)}}
+
+    /* Cute Dark Pink & Purple Theme overrides */
+    body {
+        background: #06020c !important;
+    }
+    .tile, button.chip, .card {
+        border: 1px solid rgba(255, 42, 133, 0.3) !important;
+        box-shadow: 0 0 12px rgba(176, 0, 255, 0.2) !important;
+        background: rgba(15, 5, 25, 0.85) !important;
+        border-radius: 16px !important;
+    }
+    button.primary, .chip.primary {
+        background: linear-gradient(135deg, #ff2a85, #b000ff) !important;
+        color: #fff !important;
+        box-shadow: 0 0 16px rgba(255, 42, 133, 0.5) !important;
+    }
+    

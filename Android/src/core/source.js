@@ -13,11 +13,11 @@ const MIRROR_BASE = 'https://scorpian.ir/repos/';
 const MIRRORS = [`${MIRROR_BASE}${REPO}/blob/`];
 const MAX_TEXT = 2 * 1024 * 1024;
 
-// سرورهای ثابت؛ «ایوانا» از Iwana.txt
+// سرورهای ثابت؛ «Free 1» از Iwana.txt
 const CATS = [
-  { id: 'iwana', label: 'ایوانا', files: ['Iwana.txt'] },
+  { id: 'iwana', label: 'Free 1', files: ['Iwana.txt'] },
   { id: 'masterdns', label: 'دی‌ان‌اس', files: ['DNS.txt'] },
-  { id: 'telegram', label: 'تلگرامی', files: ['Telegram.txt'] },
+  { id: 'telegram', label: 'Free 2', files: ['Telegram.txt'] },
 ];
 const VPN_LIST = 'VPN.txt';
 const RESOLVER_LIST = 'Resolver.txt'; // ریزالور پیش‌فرض برای کانفیگ‌های دی‌ان‌اسِ بدون ریزالور

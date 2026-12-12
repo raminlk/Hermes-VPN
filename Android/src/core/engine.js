@@ -535,7 +535,7 @@ class Engine extends EventEmitter {
     // سرور انتخابی اول؛ اگر هیچ‌کدام از کانفیگ‌هایش وصل نشد، سرور بعدی (به ترتیب فهرست، چرخشی). گروه‌های شخصی فقط خودشان.
     const ids = this.groups.map((g) => g.id);
     const rotated = ids.slice(ids.indexOf(gid)).concat(ids.slice(0, ids.indexOf(gid)));
-    // «خودکار»: همهٔ سرورها به ترتیب فهرست. سرور مشخص: فقط خودش؛ اگر در آن پیدا نشد، به سرور دیگری نمی‌رویم.
+    // «خودکار»: همهٔ سرورها به ترتیب فهرست. سرور مشخص: فقط خودش؛ اگر در آن پیدا نشد، به Free 3ی نمی‌رویم.
     const order = isAuto ? ids.filter((id) => id !== 'auto' && !isCustomId(id) && this.servers.some((s) => s.group === id)) : [gid];
     let lastCode = 'all_dead';
     this._countryMiss = false;
@@ -633,7 +633,7 @@ class Engine extends EventEmitter {
     }, 15000);
     if (this._wd.unref) this._wd.unref();
   }
-  /** پس از اتصال: ریجن‌هایی که کاربران دیگر برای کانفیگ‌های ایوانا/ارسالی/تلگرامی ثبت کرده‌اند (فقط برای کانفیگ‌هایی که خودمان ریجنشان را نمی‌دانیم) */
+  /** پس از اتصال: ریجن‌هایی که کاربران دیگر برای کانفیگ‌های Free 1/ارسالی/Free 2 ثبت کرده‌اند (فقط برای کانفیگ‌هایی که خودمان ریجنشان را نمی‌دانیم) */
   async _pullRegions() {
     try {
       let n = 0;

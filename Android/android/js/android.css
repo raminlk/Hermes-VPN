@@ -5,3 +5,20 @@ body.android #app-name,body.android #btn-addapp{display:none!important}
 body.android .power{width:230px;height:230px}
 
 #pg-app .card:nth-of-type(2){display:none!important}
+
+    /* Cute Dark Pink & Purple Theme overrides */
+    body {
+        background: #06020c !important;
+    }
+    .tile, button.chip, .card {
+        border: 1px solid rgba(255, 42, 133, 0.3) !important;
+        box-shadow: 0 0 12px rgba(176, 0, 255, 0.2) !important;
+        background: rgba(15, 5, 25, 0.85) !important;
+        border-radius: 16px !important;
+    }
+    button.primary, .chip.primary {
+        background: linear-gradient(135deg, #ff2a85, #b000ff) !important;
+        color: #fff !important;
+        box-shadow: 0 0 16px rgba(255, 42, 133, 0.5) !important;
+    }
+    
