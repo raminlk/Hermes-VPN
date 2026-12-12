@@ -1,5 +1,17 @@
 'use strict';
-const $ = (id) => document.getElementById(id);
+const $ = (id) => {
+  const el = document.getElementById(id);
+  if (!el) {
+    return new Proxy({}, {
+      get: (target, prop) => {
+        if (prop === 'style') return new Proxy({}, { set: () => true, get: () => '' });
+        return () => {};
+      },
+      set: () => true
+    });
+  }
+  return el;
+};
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const ERR = {
   version_blocked: 'این نسخه منسوخ شده است؛ آخرین نسخه را نصب کنید.',

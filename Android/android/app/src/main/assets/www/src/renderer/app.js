@@ -18,7 +18,19 @@ var __spreadValues = (a, b) => {
   return a;
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
-const $ = (id) => document.getElementById(id);
+const $ = (id) => {
+  const el = document.getElementById(id);
+  if (!el) {
+    return new Proxy({}, {
+      get: (target, prop) => {
+        if (prop === 'style') return new Proxy({}, { set: () => true, get: () => '' });
+        return () => {};
+      },
+      set: () => true
+    });
+  }
+  return el;
+};
 const fa = (n) => String(n).replace(/\d/g, (d) => "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9"[d]);
 const ERR = {
   version_blocked: "\u0627\u06CC\u0646 \u0646\u0633\u062E\u0647 \u0645\u0646\u0633\u0648\u062E \u0634\u062F\u0647 \u0627\u0633\u062A\u061B \u0622\u062E\u0631\u06CC\u0646 \u0646\u0633\u062E\u0647 \u0631\u0627 \u0646\u0635\u0628 \u06A9\u0646\u06CC\u062F.",
